@@ -1,5 +1,6 @@
 import type { Player, Tier } from '@/app/data/mock';
 import { PlayerCard } from './PlayerCard';
+import { useEffect, useRef } from 'react';
 
 type TierRowProps = {
   tier: Tier;
@@ -12,7 +13,7 @@ type TierRowProps = {
   isEditingName?: boolean;
   onRowClick?: () => void;
   onPlayerClick?: (playerId: string) => void;
-  onNameDoubleClick?: () => void;
+  onNameDoubleClick: () => void;
   onNameSubmit: (name: string) => void;
   onColorChange: (color: string) => void;
   onMoveUp: () => void;
@@ -38,6 +39,17 @@ export function TierRow({
   onDelete,
   onCloseEdit,
 }: TierRowProps) {
+  const editTierRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (!editTierRef.current) {
+      return;
+    }
+
+    editTierRef.current.focus();
+    editTierRef.current.select();
+  }, [isEditingName]);
+
   return (
     <div className="flex min-h-32 overflow-hidden rounded-xl border border-slate-800 bg-slate-900/60">
       {/* Название тира */}
@@ -48,7 +60,7 @@ export function TierRow({
       >
         {isEditingName ? (
           <input
-            autoFocus
+            ref={editTierRef}
             defaultValue={tier.name}
             onBlur={(e) => onNameSubmit?.(e.currentTarget.value)}
             onKeyDown={(e) => {
