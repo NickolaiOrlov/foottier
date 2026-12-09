@@ -53,7 +53,10 @@ export function TierRow({
             onBlur={(e) => onNameSubmit?.(e.currentTarget.value)}
             onKeyDown={(e) => {
               if (e.key === 'Enter') onNameSubmit(e.currentTarget.value);
-              if (e.key === 'Escape') onCloseEdit();
+              if (e.key === 'Escape') {
+                e.stopPropagation();
+                onCloseEdit();
+              }
             }}
             className="w-full rounded bg-white/80 px-1 py-0.5 text-center text-lg font-black text-slate-900 outline-none"
           />

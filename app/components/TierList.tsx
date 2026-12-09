@@ -3,7 +3,7 @@
 import { initialTiers, type Player, players, playersMap, type Tier } from '@/app/data/mock';
 import { PlayerPool } from './PlayerPool';
 import { TierRow } from './TierRow';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 export function TierList() {
   const [tiers, setTiers] = useState<Tier[]>(initialTiers);
@@ -117,6 +117,20 @@ export function TierList() {
       return tiersCopy;
     });
   };
+
+  useEffect(() => {
+    const handleEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setSelectedPlayerId(null);
+      }
+    };
+
+    window.addEventListener('keydown', handleEscape);
+
+    return () => {
+      window.removeEventListener('keydown', handleEscape);
+    };
+  }, []);
 
   return (
     <main className="min-h-screen bg-slate-950 px-4 py-8 text-slate-100">
