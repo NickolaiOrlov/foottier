@@ -4,15 +4,25 @@ import { initialTiers, type Player, players, playersMap, type Tier } from '@/app
 import { PlayerPool } from './PlayerPool';
 import { TierRow } from './TierRow';
 import { useEffect, useState } from 'react';
+import { useDebounce } from '@/app/hooks/useDebounce';
 
 export function TierList() {
   const [tiers, setTiers] = useState<Tier[]>(initialTiers);
   const [selectedPlayerId, setSelectedPlayerId] = useState<string | null>(null);
   const [sortAsc, setSortAsc] = useState(true);
   const [editingTierId, setEditingTierId] = useState<string | null>(null);
+  const [searchValue, setSearchValue] = useState('');
+
+  const debouncedSearchValue = useDebounce(searchValue, 300);
 
   const assignedPlayerIds = new Set(tiers.flatMap((tier) => tier.playerIds));
-  const poolPlayers = players.filter((player) => !assignedPlayerIds.has(player.id));
+  const poolPlayers = players.filter((player) => {
+    return (
+      !assignedPlayerIds.has(player.id) &&
+      (player.name.toLowerCase().includes(debouncedSearchValue.toLowerCase()) ||
+        !debouncedSearchValue)
+    );
+  });
 
   poolPlayers.sort((playerA, playerB) => {
     const playerASurname = playerA.name.split(' ')[1];
@@ -170,6 +180,14 @@ export function TierList() {
             />
           ))}
         </div>
+
+        <input
+          value={searchValue}
+          type="search"
+          placeholder="Szukaj zawodnika..."
+          onChange={(e) => setSearchValue(e.currentTarget.value)}
+          className="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm placeholder:text-slate-500 outline-none"
+        />
 
         <PlayerPool
           players={poolPlayers}
